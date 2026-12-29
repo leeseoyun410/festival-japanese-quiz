@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#756fb4">
+  <title>일본어 퀴즈 원정대</title>
+  <style>
+    :root {
+      --ink:#171528; --navy:#292544; --violet:#7772b8; --violet-dark:#494477;
+      --lavender:#c8b5e9; --pink:#f6c8e9; --pale:#fff9fd; --yellow:#ffe39a;
+      --mint:#b9f0e4; --red:#ed8298; --shadow:7px 8px 0 rgba(34,27,60,.72);
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; color:var(--ink);
+      font-family: "Arial Rounded MT Bold", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background-color:#655f97;
+      background-image: linear-gradient(45deg,rgba(255,255,255,.09) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.09) 75%),linear-gradient(45deg,rgba(255,255,255,.09) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.09) 75%);
+      background-position:0 0,9px 9px; background-size:18px 18px;
+    }
+    button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation }
+    button:focus-visible { outline:4px solid #31a995; outline-offset:3px }
+    .site-shell { width:min(1040px,calc(100% - 28px)); margin:22px auto 40px }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 4px 16px; color:white; font-weight:900; text-shadow:2px 2px var(--ink) }
+    .brand { display:flex; align-items:center; gap:10px; letter-spacing:.02em }
+    .brand-mark { display:grid; place-items:center; width:35px; height:35px; color:var(--ink); background:var(--yellow); border:3px solid var(--ink); box-shadow:3px 3px 0 var(--ink); text-shadow:none; font-family:serif }
+    .small-nav { border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); background:#f6c8e9; border-radius:8px; padding:9px 13px; font-weight:900; text-shadow:none }
+    .screen { animation:arrive .24s ease-out both }
+    .hidden { display:none!important }
+    @keyframes arrive { from {opacity:.4;transform:translateY(8px)} to {opacity:1;transform:none} }
+    .frame { position:relative; overflow:hidden; border:4px solid var(--ink); border-radius:28px; background:#fff; box-shadow:var(--shadow) }
+    .frame-head { display:flex; align-items:center; justify-content:center; min-height:54px; padding:10px 18px; color:white; background:linear-gradient(100deg,#a9a0da,#7772b8); border-bottom:4px solid var(--ink); font-size:clamp(18px,3vw,24px); font-weight:1000; text-align:center; text-shadow:2px 2px var(--ink),-1px -1px var(--ink),1px -1px var(--ink),-1px 1px var(--ink) }
+    .hero { display:grid; grid-template-columns:1fr 190px; min-height:400px; align-items:center; gap:18px; padding:32px clamp(22px,5vw,55px); background:linear-gradient(145deg,#fff 0 17%,#fff9fd 17% 100%) }
+    .hero::before { content:""; position:absolute; inset:64px 28px 26px; border-radius:28px; background:linear-gradient(145deg,#f8cae8,#c8b5e9); z-index:0 }
+    .hero-copy,.hero-art { position:relative; z-index:1 }
+    .eyebrow { display:inline-block; border:2px solid var(--ink); background:white; padding:7px 12px; border-radius:8px; font-size:13px; font-weight:900; box-shadow:3px 3px 0 var(--ink) }
+    h1 { margin:17px 0 9px; font-size:clamp(36px,7.4vw,72px); line-height:1.03; letter-spacing:-.055em; text-shadow:3px 3px white,-3px 3px white,3px -3px white,-3px -3px white,5px 6px var(--violet) }
+    .hero-copy p { max-width:530px; font-weight:750; line-height:1.8; margin:0 0 20px }
+    .primary-btn,.secondary-btn,.ghost-btn { border:3px solid var(--ink); border-radius:12px; font-weight:1000; box-shadow:4px 5px 0 var(--ink); transition:transform .12s,box-shadow .12s,filter .12s }
+    .primary-btn:hover,.secondary-btn:hover,.ghost-btn:hover { transform:translate(-1px,-2px); box-shadow:5px 7px 0 var(--ink); filter:brightness(1.03) }
+    .primary-btn:active,.secondary-btn:active,.ghost-btn:active { transform:translate(3px,3px); box-shadow:1px 2px 0 var(--ink) }
+    .primary-btn { padding:13px 25px; background:var(--yellow); font-size:19px }
+    .secondary-btn { background:#eee7ff; padding:11px 16px }
+    .ghost-btn { padding:10px 14px; background:white }
+    .hero-art { display:grid; place-items:center; min-height:235px }
+    .mascot { width:min(100%,190px); filter:drop-shadow(5px 6px 0 rgba(0,0,0,.2)); image-rendering:pixelated }
+    .spark { position:absolute; color:white; font-size:30px; text-shadow:2px 2px #8ac9eb; animation:twinkle 2.5s ease-in-out infinite }
+    .spark.one { top:8px; left:0 }.spark.two { bottom:8px; right:1px; animation-delay:1s }
+    @keyframes twinkle { 50% { transform:scale(.72) rotate(18deg);opacity:.65 } }
+    .chooser { margin-top:22px; padding:22px; border:4px solid var(--ink); background:#fff9fd; box-shadow:var(--shadow); border-radius:20px }
+    .section-title { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:0 0 15px }
+    .section-title h2 { margin:0; font-size:clamp(21px,4vw,29px) }
+    .section-title p { margin:0; color:#554d75; font-size:13px; font-weight:750 }
+    .level-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:13px }
+    .level-card { position:relative; min-height:150px; padding:18px; text-align:left; border:3px solid var(--ink); border-radius:12px; background:linear-gradient(140deg,#fff,#eadcf5); box-shadow:4px 5px 0 var(--ink); transition:transform .14s,box-shadow .14s }
+    .level-card:hover { transform:translateY(-3px); box-shadow:4px 8px 0 var(--ink) }
+    .level-card:nth-child(2) { background:linear-gradient(140deg,#f9d5eb,#c6b9eb) }
+    .level-card:nth-child(3) { background:linear-gradient(140deg,#fff2c2,#f6c8e9) }
+    .level-no { display:grid; place-items:center; width:34px;height:34px; margin-bottom:10px; border:2px solid var(--ink); background:var(--yellow); border-radius:7px; font-size:19px; font-weight:1000; box-shadow:2px 2px 0 var(--ink) }
+    .level-card strong { display:block; font-size:18px; margin-bottom:6px }
+    .level-card span:last-child { color:#4e4865; font-size:13px; line-height:1.5; font-weight:700 }
+    .howto { margin:18px 0 0; padding:13px 16px; border:2px dashed #8b82b4; border-radius:10px; color:#504a68; background:#f5f0fb; font-size:13px; line-height:1.7; font-weight:700 }
+
+    .quiz-layout { display:grid; gap:14px }
+    .quizbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:13px 16px; border:3px solid var(--ink); border-radius:12px; background:linear-gradient(90deg,#f7cae7,#c9b9ef); box-shadow:4px 5px 0 var(--ink) }
+    .stage-pill { display:inline-flex; gap:8px; align-items:center; font-weight:1000 }
+    .progress-text { font-size:14px; font-weight:900 }
+    .progress-track { height:13px; overflow:hidden; border:2px solid var(--ink); border-radius:8px; background:white }
+    .progress-fill { height:100%; width:0; background:repeating-linear-gradient(90deg,#f285a3 0 13px,#ffd4e4 13px 17px); transition:width .25s }
+    .quiz-card { padding:clamp(18px,4vw,34px); border:4px solid var(--ink); border-radius:18px; background:linear-gradient(145deg,#fff,#fff8fd); box-shadow:var(--shadow) }
+    .question-kicker { display:inline-block; margin-bottom:13px; padding:6px 10px; border:2px solid var(--ink); border-radius:7px; background:#eee8ff; font-size:13px; font-weight:950 }
+    .prompt { min-height:85px; display:grid; align-content:center; gap:6px; margin:0; text-align:center }
+    .prompt-main { display:block; font-size:clamp(27px,6vw,48px); font-weight:1000; line-height:1.25; letter-spacing:-.025em; overflow-wrap:anywhere }
+    .prompt-jp { display:block; font-family:"Yu Gothic","Meiryo","Malgun Gothic",sans-serif; font-size:clamp(24px,4vw,37px); line-height:1.35; font-weight:850 }
+    .prompt-reading { display:block; color:#655d88; font-size:clamp(17px,3vw,23px); font-weight:800 }
+    .prompt-hint { margin:9px 0 18px; color:#5f587b; text-align:center; font-size:14px; line-height:1.55; font-weight:750 }
+    .options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px }
+    .option { min-height:62px; padding:12px 15px; border:3px solid var(--ink); border-radius:10px; background:linear-gradient(145deg,#f9d3ed,#d0c1ee); box-shadow:3px 4px 0 var(--ink); text-align:left; font-weight:900; line-height:1.45; overflow-wrap:anywhere }
+    .option:hover:not(:disabled) { filter:brightness(1.06); transform:translateY(-2px) }
+    .option.selected { background:var(--yellow); outline:3px solid #b78220; outline-offset:2px }
+    .option.correct { background:#bdeedb; border-color:#146c57 }
+    .option.incorrect { background:#ffd6da; border-color:#a73a54 }
+    .option:disabled { cursor:default }
+    .option-jp { display:block; font-size:19px; font-family:"Yu Gothic","Meiryo",sans-serif }
+    .option-kana { display:block; color:#51496d; font-size:13px; margin-top:2px }
+    .feedback { margin-top:17px; padding:15px; border:3px solid var(--ink); border-radius:10px; background:#fff0b9; line-height:1.65; font-weight:750 }
+    .feedback strong { display:block; margin-bottom:4px; font-size:17px }
+    .answer-jp { display:block; font-family:"Yu Gothic","Meiryo",sans-serif; font-size:clamp(20px,4vw,27px); font-weight:1000 }
+    .answer-reading { display:block; color:#524b70; margin-top:3px }
+    .quiz-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:18px }
+    .action-side { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+    .grade-row { display:flex; gap:12px; justify-content:center; margin-top:17px }
+    .grade-btn { min-width:130px; padding:13px 22px; border:3px solid var(--ink); border-radius:11px; box-shadow:4px 5px 0 var(--ink); font-size:20px; font-weight:1000 }
+    .grade-btn.good { background:#aee8cc }.grade-btn.bad { background:#ffc2cd }
+    .grade-btn:disabled { opacity:.7; cursor:default }
+    .judge-note { margin:12px 0 0; text-align:center; font-size:13px; font-weight:800; color:#4f496b }
+    .result-card { padding:clamp(22px,6vw,55px); border:4px solid var(--ink); border-radius:22px; text-align:center; background:linear-gradient(145deg,#f8c8e8,#c7b7ee); box-shadow:var(--shadow) }
+    .result-card h1 { margin:4px 0 12px; font-size:clamp(37px,7vw,58px) }
+    .score-big { display:block; margin:14px 0; font-size:clamp(40px,8vw,70px); font-weight:1000; text-shadow:3px 3px white }
+    .result-msg { margin:0 auto 22px; max-width:620px; line-height:1.7; font-weight:800 }
+    .result-actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap }
+    .footer-note { margin:20px 0 0; color:#fff; text-align:center; font-size:12px; font-weight:750; text-shadow:1px 1px var(--ink) }
+    .pixel-heart { position:fixed; right:16px; bottom:13px; font-size:25px; filter:drop-shadow(2px 2px 0 var(--ink)); pointer-events:none }
+    @media (max-width:700px) {
+      .site-shell { width:min(100% - 18px,620px); margin:12px auto 30px }
+      .hero { grid-template-columns:1fr; min-height:auto; padding:27px 22px 22px }
+      .hero::before { inset:52px 13px 14px }
+      .hero-art { position:absolute; right:20px; top:96px; width:100px; min-height:0; opacity:.8 }
+      .mascot { width:100px }
+      .hero-copy { padding-right:38px }
+      .hero-copy p { max-width:440px }
+      .level-grid { grid-template-columns:1fr; gap:10px }
+      .level-card { min-height:110px; padding:14px 15px 14px 61px }
+      .level-no { position:absolute; left:15px; top:17px }
+      .options { grid-template-columns:1fr }
+      .option { min-height:54px }
+      .chooser { padding:16px }
+      .section-title { align-items:start; flex-direction:column }
+      .quizbar { padding:11px 12px }
+      .quiz-card { padding:18px 14px }
+    }
+    @media (max-width:390px) { .brand { font-size:13px }.small-nav { font-size:12px;padding:8px 10px } .hero-copy { padding-right:0 }.hero-art { opacity:.22;right:7px;top:85px } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important } }
+  </style>
+</head>
+<body>
+  <main class="site-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">さ</span><span>일본어 퀴즈 원정대</span></div>
+      <button class="small-nav" id="topHome" type="button">⌂ 처음 화면</button>
+    </header>
+
+    <section class="screen" id="homeScreen" aria-labelledby="homeTitle">
+      <div class="frame">
+        <div class="frame-head">축제 동아리 부스 · 오늘의 도전!</div>
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">にほんご · JAPANESE QUIZ</span>
+            <h1 id="homeTitle">일본어<br>퀴즈 원정대</h1>
+            <p>숫자 발음부터 재미있는 고토와자까지!<br>단계를 골라 친구와 함께 도전해 보세요.</p>
+            <button class="primary-btn" id="startFirst" type="button">▶ 퀴즈 시작</button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="spark one">✦</span><span class="spark two">✧</span>
+            <svg class="mascot" viewBox="0 0 160 180" role="img" aria-label="분홍 리본을 맨 토끼">
+              <path fill="#fff" stroke="#171528" stroke-width="8" d="M43 65 35 12q-2-12 8-7l29 43 18 0 28-42q8-9 10 4l-2 56q22 17 22 47 0 56-68 56T12 112q0-31 31-47Z"/>
+              <path fill="#f49cba" stroke="#171528" stroke-width="5" d="m40 17 8 34 15-6Zm76 1-20 30 20 9Z"/>
+              <path fill="#171528" d="M49 91h10v10H49zm51 0h10v10h-10z"/><path fill="#f58daa" d="M33 108h20v9H33zm74 0h20v9h-20z"/>
+              <path fill="#171528" d="m75 105 9 0 6 7-10 7-10-7z"/><path fill="none" stroke="#171528" stroke-width="4" d="M80 119v8m0 0q-9 8-15 0m15 0q8 8 15 0"/>
+              <path fill="#ee6e9d" stroke="#171528" stroke-width="5" d="m58 139 22 10 22-10 13 25-35 11-35-11z"/>
+              <path fill="#ffcae2" stroke="#171528" stroke-width="4" d="m29 55-8-14 17 4m93 10 12-14-19 3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <section class="chooser" aria-labelledby="levelTitle">
+        <div class="section-title"><h2 id="levelTitle">도전할 단계를 골라 주세요</h2><p>버튼을 누르면 바로 시작해요</p></div>
+        <div class="level-grid">
+          <button class="level-card" type="button" data-stage="1"><span class="level-no">1</span><strong>1단계</strong><span>숫자 5문제 + 단어 10문제<br>객관식으로 고르기</span></button>
+          <button class="level-card" type="button" data-stage="2"><span class="level-no">2</span><strong>2단계</strong><span>동사·형용사 16문제<br>뜻과 일본어를 연결하기</span></button>
+          <button class="level-card" type="button" data-stage="3"><span class="level-no">3</span><strong>3단계</strong><span>뜻을 보고 소리 내어 답하기<br>진행자가 O/X로 채점</span></button>
+        </div>
+        <p class="howto">진행 방법: 1·2단계는 보기 하나를 누르면 정답 여부가 바로 표시돼요. 3단계는 답을 말한 뒤 진행자가 정답을 공개하고 O/X를 누르면 다음 문제로 자동 이동해요. 매번 문제 순서와 출제 단어가 바뀝니다.</p>
+      </section>
+    </section>
+
+    <section class="screen hidden" id="quizScreen" aria-live="polite" aria-labelledby="questionHeading">
+      <div class="quiz-layout">
+        <div class="quizbar">
+          <div class="stage-pill"><span class="brand-mark" id="stageMark" aria-hidden="true">1</span><span id="stageName">발음 새싹</span></div>
+          <span class="progress-text" id="progressText">문제 1 / 15</span>
+          <button class="ghost-btn" id="quizHome" type="button">단계 선택</button>
+        </div>
+        <div class="progress-track" aria-label="진행률"><div class="progress-fill" id="progressFill"></div></div>
+        <article class="quiz-card">
+          <span class="question-kicker" id="questionKicker">뜻 → 발음</span>
+          <h2 class="prompt" id="questionHeading"></h2>
+          <p class="prompt-hint" id="questionHint"></p>
+          <div class="options" id="options" role="group" aria-label="답 선택"></div>
+          <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+          <div class="grade-row hidden" id="gradeRow">
+            <button class="grade-btn good" type="button" data-grade="true">○ 맞았어요</button>
+            <button class="grade-btn bad" type="button" data-grade="false">× 틀렸어요</button>
+          </div>
+          <p class="judge-note hidden" id="judgeNote">참가자가 답을 말한 뒤 진행자가 채점해 주세요.</p>
+          <div class="quiz-actions">
+            <span class="progress-text" id="scoreText">맞힌 문제 0</span>
+            <div class="action-side">
+              <button class="secondary-btn" id="revealBtn" type="button">정답 확인</button>
+              <button class="primary-btn hidden" id="nextBtn" type="button">다음 문제 →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="screen hidden" id="resultScreen" aria-live="polite">
+      <div class="result-card">
+        <span class="eyebrow" id="resultStage">STAGE CLEAR!</span>
+        <h1>모험 완료!</h1>
+        <span class="score-big" id="finalScore">0 / 0</span>
+        <p class="result-msg" id="resultMessage"></p>
+        <div class="result-actions">
+          <button class="primary-btn" id="againBtn" type="button">↻ 다시 도전</button>
+          <button class="secondary-btn" id="levelsBtn" type="button">단계 선택</button>
+        </div>
+      </div>
+    </section>
+    <p class="footer-note">ゆっくり考えて大丈夫 · 천천히 생각해도 괜찮아요</p>
+  </main>
+  <span class="pixel-heart" aria-hidden="true">💗</span>
+
+  <script>
+    'use strict';
+    const stage1Words = [
+      {ko:'가족',jp:'家族',kana:'かぞく',reading:'카조쿠',wrong:['가조쿠','카소쿠','카즈쿠']},
+      {ko:'약속',jp:'約束',kana:'やくそく',reading:'야쿠소쿠',wrong:['야소쿠','야쿠쇼쿠','야쿠조쿠']},
+      {ko:'기분',jp:'気分',kana:'きぶん',reading:'키분',wrong:['기분','키푼','케분']},
+      {ko:'준비',jp:'準備',kana:'じゅんび',reading:'쥰비',wrong:['슌비','쥰피','즈비']},
+      {ko:'도서관',jp:'図書館',kana:'としょかん',reading:'토쇼칸',wrong:['도쇼칸','토소칸','토슈칸']},
+      {ko:'시간',jp:'時間',kana:'じかん',reading:'지칸',wrong:['시칸','치칸','지간']},
+      {ko:'기억',jp:'記憶',kana:'きおく',reading:'키오쿠',wrong:['기오쿠','키요쿠','키우쿠']},
+      {ko:'신문',jp:'新聞',kana:'しんぶん',reading:'신분',wrong:['신문','신푼','진분']},
+      {ko:'도시',jp:'都市',kana:'とし',reading:'토시',wrong:['도시','토지','토스']},
+      {ko:'가방',jp:'鞄',kana:'かばん',reading:'카방',wrong:['가방','카판','코방']},
+      {ko:'도착',jp:'到着',kana:'とうちゃく',reading:'토챠쿠',wrong:['도챠쿠','토자쿠','토샤쿠']},
+      {ko:'image',jp:'イメージ',kana:'',reading:'이메지',wrong:['이미지','이마지','이메시']},
+      {ko:'coffee',jp:'コーヒー',kana:'',reading:'코히',wrong:['코피','코후','카히']},
+      {ko:'cafe',jp:'カフェ',kana:'',reading:'카훼',wrong:['카페','카베','케훼']},
+      {ko:'team',jp:'チーム',kana:'',reading:'치무',wrong:['티무','지무','치모']},
+      {ko:'computer',jp:'パソコン',kana:'',reading:'파소콘',wrong:['파스콘','콤퓨타','컴퓨타']}
+    ];
+    const verbs = [
+      ['会う','あう','만나다'],['行く','いく','가다'],['来る','くる','오다'],['食べる','たべる','먹다'],['飲む','のむ','마시다'],['見る','みる','보다'],['聞く','きく','듣다, 묻다'],['書く','かく','쓰다'],['読む','よむ','읽다'],['買う','かう','사다'],['寝る','ねる','자다'],['話す','はなす','이야기하다'],['休む','やすむ','쉬다'],['遊ぶ','あそぶ','놀다'],['立つ','たつ','서다'],['片付ける','かたづける','정리하다'],['比べる','くらべる','비교하다'],['覚える','おぼえる','기억하다, 외우다'],['壊す','こわす','부수다, 파괴하다'],['調べる','しらべる','조사하다'],['倒れる','たおれる','쓰러지다'],['伝える','つたえる','전달하다'],['手伝う','てつだう','돕다'],['盗む','ぬすむ','훔치다'],['運ぶ','はこぶ','옮기다'],['働く','はたらく','일하다'],['拾う','ひろう','줍다'],['間に合う','まにあう','제시간에 대다'],['迎える','むかえる','맞이하다'],['喜ぶ','よろこぶ','기뻐하다']
+    ].map(([jp,kana,ko])=>({jp,kana,ko,kind:'verb'}));
+    const adjectives = [
+      ['厳しい','きびしい','엄하다, 혹독하다'],['難しい','むずかしい','어렵다'],['忙しい','いそがしい','바쁘다'],['美しい','うつくしい','아름답다'],['寂しい','さびしい','쓸쓸하다'],['親しい','したしい','친하다'],['複雑だ','ふくざつだ','복잡하다'],['苦手だ','にがてだ','서투르다, 질색이다'],['残念だ','ざんねんだ','유감이다'],['大きい','おおきい','크다'],['小さい','ちいさい','작다'],['高い','たかい','높다, 비싸다, (키가) 크다'],['安い','やすい','싸다'],['新しい','あたらしい','새롭다'],['古い','ふるい','오래되다'],['白い','しろい','하얗다'],['寒い','さむい','춥다'],['好きだ','すきだ','좋아하다'],['元気だ','げんきだ','건강하다, 잘 지내다']
+    ].map(([jp,kana,ko])=>({jp,kana,ko,kind:'adj'}));
+    const stage3Cards = [
+      {prompt:'원숭이도 나무에서 떨어진다',jp:'猿も木から落ちる',kana:'さるもきからおちる'},
+      {prompt:'티끌 모아 태산',jp:'塵も積もれば山となる',kana:'ちりもつもればやまとなる'},
+      {prompt:'칠전팔기',jp:'七転八起',kana:'しちてんはっき'},
+      {prompt:'칠전팔기',jp:'七転び八起き',kana:'ななころびやおき'},
+      {prompt:'와신상담 — 원수를 갚거나 큰 목표를 이루기 위해 온갖 고난과 치욕을 참고 견디는 것',jp:'臥薪嘗胆',kana:'がしんしょうたん'},
+      {prompt:'로마에 가면 로마법을 따라라',jp:'郷に入っては郷に従え',kana:'ごうにいってはごうにしたがえ'},
+      {prompt:'우물 안 개구리',jp:'井の中の蛙大海を知らず',kana:'いのなかのかわずたいかいをしらず'},
+      {prompt:'바다는 쓰레기를 고르지 않는다',jp:'大海は芥を選ばず',kana:'たいかいはあくたをえらばず'},
+      {prompt:'소문을 내면 그 사람이 나타난다',jp:'噂をすれば影が差す',kana:'うわさをすればかげがさす'},
+      {prompt:'약지의 일본어 이름 다섯 가지를 모두 말하세요',jp:'薬指 ・ 紅差し指 ・ 名無し指 ・ 無名指 ・ 環指',kana:'くすりゆび ・ べにさしゆび ・ ななしゆび ・ むめいし ・ かんし'},
+      {prompt:'회자정리',jp:'会者定離',kana:'えしゃじょうり'},
+      {prompt:'말은 쉽고 행동은 어렵다',jp:'言うは易く行うは難し',kana:'いうはやすくおこなうはかたし'},
+      {prompt:'진인사대천명',jp:'人事を尽くして天命を待つ',kana:'じんじをつくしててんめいをまつ'},
+      {prompt:'일생에 단 한 번뿐인 만남',jp:'一期一会',kana:'いちごいちえ'},
+      {prompt:'서당 개 삼 년',jp:'門前の小僧習わぬ経を読む',kana:'もんぜんのこぞうならわぬきょうをよむ'},
+      {prompt:'소년이로 학난성 일촌광음 불가경',jp:'少年老い易く学成り難し、一寸の光陰軽んずべからず',kana:'しょうねんおいやすくがくなりがたし、いっすんのこういんかろんずべからず'},
+      {prompt:'宮崎駿',jp:'宮崎駿',kana:'みやざきはやお',special:true}
+    ];
+    const stageNames = {1:'1단계',2:'2단계',3:'3단계'};
+    const $ = id => document.getElementById(id);
+    const screens = {home:$('homeScreen'),quiz:$('quizScreen'),result:$('resultScreen')};
+    let currentStage=1, questions=[], questionIndex=0, score=0, selected=null, revealed=false, graded=false;
+    function shuffle(list) { const a=[...list]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a }
+    function showScreen(which) { Object.values(screens).forEach(s=>s.classList.add('hidden')); screens[which].classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'}) }
+    function japOption(item) { return {jp:item.jp,kana:item.kana} }
+    function makeStage1() {
+      const nums=[
+        {ko:'숫자 1',jp:'一',kana:'いち',reading:'이치',wrong:['이','이츠','히치']},
+        {ko:'숫자 2',jp:'二',kana:'に',reading:'니',wrong:['얼','이','미']},
+        {ko:'숫자 3',jp:'三',kana:'さん',reading:'산',wrong:['잔','샨','싼']},
+        {ko:'숫자 4',jp:'四',kana:'よん',reading:'욘',wrong:['윤','산','쓰']},
+        {ko:'숫자 5',jp:'五',kana:'ご',reading:'고',wrong:['우','오','도']}
+      ].map(x=>({...x,type:'pronunciation',section:'숫자'}));
+      const words=shuffle(stage1Words).slice(0,10).map(x=>({...x,type:'pronunciation',section:'단어'}));
+      return [...nums,...words].map(q=>({...q,options:shuffle([q.reading,...q.wrong])}));
+    }
+    function makeStage2() {
+      const picked=[...shuffle(verbs).slice(0,10),...shuffle(adjectives).slice(0,6)];
+      return shuffle(picked).map((item,i)=>({type:i<8?'koToJp':'jpToKo',item}));
+    }
+    function makeStage3() { return shuffle(stage3Cards).slice(0,10).map(x=>({...x,type:'oral'})); }
+    function startStage(stage) {
+      currentStage=Number(stage); questionIndex=0; score=0; selected=null; revealed=false; graded=false;
+      questions=currentStage===1?makeStage1():currentStage===2?makeStage2():makeStage3();
+      $('stageMark').textContent=currentStage; $('stageName').textContent=stageNames[currentStage];
+      showScreen('quiz'); renderQuestion();
+    }
+    function renderQuestion() {
+      const q=questions[questionIndex]; selected=null; revealed=false; graded=false;
+      document.querySelectorAll('.grade-btn').forEach(b=>b.disabled=false);
+      $('judgeNote').textContent='참가자가 답을 말한 뒤 진행자가 채점해 주세요.';
+      $('progressText').textContent=`문제 ${questionIndex+1} / ${questions.length}`;
+      $('progressFill').style.width=`${(questionIndex/questions.length)*100}%`;
+      $('scoreText').textContent=`맞힌 문제 ${score}`;
+      $('feedback').classList.add('hidden'); $('nextBtn').classList.add('hidden'); $('gradeRow').classList.add('hidden');
+      $('revealBtn').classList.remove('hidden'); $('revealBtn').disabled=false;
+      $('options').replaceChildren(); $('questionHeading').replaceChildren();
+      if(q.type==='pronunciation') {
+        $('questionKicker').textContent=q.section==='숫자'?'숫자 발음':'단어 발음';
+        $('questionHeading').append(makePromptLine(q.ko,'prompt-main'),makePromptLine(q.jp,'prompt-jp'));
+        if(q.kana) $('questionHeading').append(makePromptLine(q.kana,'prompt-reading'));
+        $('questionHint').textContent='보기 하나를 누르면 정답 여부가 바로 나와요.';
+        q.options.forEach(value=>{const b=document.createElement('button');b.type='button';b.className='option';b.textContent=value;b.addEventListener('click',()=>selectOption(b,value));$('options').append(b)});
+      } else if(q.type==='koToJp'||q.type==='jpToKo') {
+        const it=q.item, toJp=q.type==='koToJp';
+        $('questionKicker').textContent=toJp?'한국어 뜻 → 일본어':'일본어 → 한국어 뜻';
+        $('questionHeading').append(toJp?makePromptLine(it.ko,'prompt-main'):makePromptLine(it.jp,'prompt-jp'));
+        if(!toJp) $('questionHeading').append(makePromptLine(it.kana,'prompt-reading'));
+        $('questionHint').textContent='보기 하나를 누르면 정답 여부가 바로 나와요.';
+        const pool=(it.kind==='verb'?verbs:adjectives).filter(x=>x.jp!==it.jp);
+        const distractors=shuffle(pool).slice(0,3);
+        const opts=shuffle([it,...distractors]);
+        opts.forEach(opt=>{const b=document.createElement('button');b.type='button';b.className='option';
+          if(toJp){b.innerHTML=`<span class="option-jp">${escapeHtml(opt.jp)}</span><span class="option-kana">${escapeHtml(opt.kana)}</span>`;b.dataset.answer=opt.jp}
+          else {b.textContent=opt.ko;b.dataset.answer=opt.ko}
+          b.addEventListener('click',()=>selectOption(b,b.dataset.answer));$('options').append(b)});
+      } else {
+        $('questionKicker').textContent=q.special?'한자 보고 발음 말하기':'한국어 뜻 보고 말하기';
+        $('questionHeading').append(makePromptLine(q.prompt,'prompt-main'));
+        $('questionHint').textContent=q.special?'한자만 보고 일본어 발음을 소리 내어 말해 보세요.':'일본어 표현을 소리 내어 답해 보세요.';
+        $('options').classList.add('hidden'); $('revealBtn').textContent='답 공개'; $('judgeNote').classList.remove('hidden');
+        $('gradeRow').classList.add('hidden');
+      }
+      if(q.type!=='oral') { $('options').classList.remove('hidden'); $('revealBtn').classList.add('hidden'); $('judgeNote').classList.add('hidden'); }
+      else $('options').classList.add('hidden');
+    }
+    function makePromptLine(text,className) { const e=document.createElement('span');e.className=className;e.textContent=text;return e }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+    function selectOption(button,value) {
+      if(revealed)return; selected=value;
+      document.querySelectorAll('.option').forEach(b=>b.classList.toggle('selected',b===button));
+      $('revealBtn').disabled=false;
+      revealAnswer();
+    }
+    function revealAnswer() {
+      if(revealed)return;
+      const q=questions[questionIndex];
+      if(q.type!=='oral' && selected===null) { $('questionHint').textContent='보기에서 답을 하나 선택해 주세요.'; $('questionHint').focus?.(); return; }
+      revealed=true; $('revealBtn').disabled=true; $('feedback').classList.remove('hidden');
+      if(q.type==='pronunciation') {
+        const correct=selected===q.reading; if(correct)score++;
+        $('feedback').innerHTML=`<strong>${correct?'정답이에요!':'정답을 확인해요'}</strong><span class="answer-jp">${escapeHtml(q.jp)}${q.kana?` · ${escapeHtml(q.kana)}`:''} → ${escapeHtml(q.reading)}</span><span>${correct?'잘 골랐어요.':'고른 답: '+escapeHtml(selected)}</span>`;
+        document.querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.textContent===q.reading)b.classList.add('correct');else if(b.textContent===selected)b.classList.add('incorrect')});
+      } else if(q.type==='koToJp'||q.type==='jpToKo') {
+        const it=q.item, correct=selected===(q.type==='koToJp'?it.jp:it.ko); if(correct)score++;
+        $('feedback').innerHTML=`<strong>${correct?'정답이에요!':'정답을 확인해요'}</strong><span class="answer-jp">${escapeHtml(it.jp)} · ${escapeHtml(it.kana)}</span><span>뜻: ${escapeHtml(it.ko)}</span>`;
+        document.querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.dataset.answer===(q.type==='koToJp'?it.jp:it.ko))b.classList.add('correct');else if(b.dataset.answer===selected)b.classList.add('incorrect')});
+      } else {
+        $('feedback').innerHTML=`<strong>정답</strong><span class="answer-jp">${escapeHtml(q.jp)}</span><span class="answer-reading">${escapeHtml(q.kana)}</span>`;
+        $('gradeRow').classList.remove('hidden');
+      }
+      $('scoreText').textContent=currentStage===3?`채점 완료 ${questionIndex} / ${questions.length}`:`맞힌 문제 ${score}`;
+      if(q.type!=='oral') $('nextBtn').classList.remove('hidden');
+    }
+    function grade(answer) {
+      if(!revealed||graded)return;graded=true;if(answer)score++;
+      document.querySelectorAll('.grade-btn').forEach(b=>b.disabled=true);
+      $('judgeNote').textContent=answer?'정답으로 기록했어요. 다음 문제로 이동합니다.':'오답으로 기록했어요. 다음 문제로 이동합니다.';
+      $('scoreText').textContent=`채점 완료 ${questionIndex+1} / ${questions.length} · 정답 ${score}`;
+      window.setTimeout(nextQuestion,550);
+    }
+    function nextQuestion() { if(questionIndex+1<questions.length){questionIndex++;renderQuestion()}else showResult() }
+    function showResult() {
+      $('progressFill').style.width='100%';$('resultStage').textContent=`STAGE ${currentStage} · ${stageNames[currentStage]}`;
+      $('finalScore').textContent=`${score} / ${questions.length}`;
+      const percent=score/questions.length;
+      $('resultMessage').textContent=percent===1?'완벽해요! 오늘의 일본어 고수로 임명합니다.':percent>=.7?'멋진 도전이었어요! 어려웠던 표현만 다시 보면 더 잘 기억날 거예요.':'끝까지 도전했어요! 다시 해 보면 새 문제와 함께 실력이 쑥쑥 자라요.';
+      showScreen('result');
+    }
+    function goHome() { showScreen('home') }
+    document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>startStage(b.dataset.stage)));
+    $('startFirst').addEventListener('click',()=>startStage(1));
+    $('topHome').addEventListener('click',goHome);$('quizHome').addEventListener('click',goHome);$('levelsBtn').addEventListener('click',goHome);
+    $('againBtn').addEventListener('click',()=>startStage(currentStage));
+    $('revealBtn').addEventListener('click',revealAnswer);$('nextBtn').addEventListener('click',nextQuestion);
+    document.querySelectorAll('[data-grade]').forEach(b=>b.addEventListener('click',()=>grade(b.dataset.grade==='true')));
+  </script>
+</body>
+</html>
